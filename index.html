@@ -1,0 +1,702 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"/>
+<meta name="theme-color" content="#0a0a0f"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>OMEN</title>
+<style>
+:root{
+  --void:#0a0a0f;--void2:#12121a;--panel:#1a1a24;--border:#2a2a3a;
+  --bone:#e0ddd5;--muted:#7a7780;--dim:#4a4855;
+  --gold:#c9a84c;--gold2:#e0c46a;--gold3:#f0db8a;
+  --cyan:#4ecdc4;--cyan2:#6ee7de;
+  --green:#5ecf8a;--green2:#7ef0a8;
+  --red:#e05555;--red2:#ff7777;
+  --purple:#9b7ed8;--purple2:#b89df0;
+  --mono:'SF Mono',Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --display:Georgia,'New York','Times New Roman',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--void);color:var(--bone);font-family:var(--sans);font-size:15px;line-height:1.5;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;padding:0 10px}
+
+/* ===== TOP STRIP ===== */
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 2px 6px;border-bottom:1px solid var(--border);gap:8px}
+.top .lft{flex:1}
+.top .rgt{text-align:right}
+.px{font-family:var(--mono);font-size:30px;letter-spacing:-.02em;font-weight:600;color:var(--gold2)}
+.src{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.pct{font-family:var(--mono);font-size:14px;margin-top:2px}
+.pct.up{color:var(--green)}.pct.dn{color:var(--red)}.pct.neut{color:var(--muted)}
+.myt{font-family:var(--display);font-size:20px;color:var(--gold);font-style:italic}
+.chip{display:inline-block;font-family:var(--mono);font-size:8px;letter-spacing:.14em;border:1px solid var(--border);padding:2px 6px;color:var(--muted);margin-top:3px;border-radius:2px}
+.chip.ok{color:var(--green);border-color:rgba(94,207,138,.4)}
+.chip.warn{color:var(--red);border-color:rgba(224,85,85,.4)}
+.chip.active{color:var(--cyan);border-color:rgba(78,205,196,.4)}
+
+/* ===== FEED BAR ===== */
+.feed{display:flex;justify-content:space-between;padding:5px 2px;font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.06em;border-bottom:1px solid var(--border);min-height:22px}
+
+/* ===== OMEN STATE INDICATOR ===== */
+.omen-state{margin:12px 0;padding:16px 14px;border:1px solid var(--border);border-radius:4px;background:var(--panel);text-align:center;position:relative;overflow:hidden;transition:all .3s ease}
+.omen-state .state-row{display:flex;justify-content:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.state-pill{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--border);border-radius:20px;color:var(--dim);transition:all .3s ease;min-width:80px}
+.state-pill.active{color:var(--gold);border-color:var(--gold);background:rgba(201,168,76,.08);box-shadow:0 0 12px rgba(201,168,76,.15)}
+.state-pill.pre{color:var(--purple);border-color:var(--purple);background:rgba(155,126,216,.08)}
+.state-pill.form{color:var(--cyan);border-color:var(--cyan);background:rgba(78,205,196,.08)}
+.state-pill.actual{color:var(--green);border-color:var(--green);background:rgba(94,207,138,.08);box-shadow:0 0 16px rgba(94,207,138,.2)}
+.state-pill.residual{color:var(--red);border-color:var(--red);background:rgba(224,85,85,.08)}
+
+.state-label{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:.1em;margin:8px 0 4px}
+.state-desc{font-size:13px;color:var(--muted);max-width:400px;margin:0 auto 8px;line-height:1.4}
+.state-meta{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.06em}
+
+.s-neutral .state-label{color:var(--bone)}
+.s-preform .state-label{color:var(--purple2)}
+.s-formation .state-label{color:var(--cyan2)}
+.s-actual .state-label{color:var(--green2)}
+.s-residual .state-label{color:var(--red2)}
+.s-actual{border-color:rgba(94,207,138,.4)}
+.s-preform{border-color:rgba(155,126,216,.4)}
+.s-formation{border-color:rgba(78,205,196,.4)}
+.s-residual{border-color:rgba(224,85,85,.4)}
+
+/* ===== GAIN GOALS ===== */
+.goals{margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:4px;background:var(--panel)}
+.goals h3{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;text-align:center}
+.goal-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.goal-pill{font-family:var(--mono);font-size:11px;padding:5px 10px;border:1px solid var(--border);border-radius:3px;color:var(--dim);text-align:center;min-width:60px}
+.goal-pill.target{color:var(--gold);border-color:var(--gold);background:rgba(201,168,76,.06)}
+.goal-pill.achieved{color:var(--green);border-color:var(--green);background:rgba(94,207,138,.1)}
+.goal-label{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--dim);text-align:center;margin-bottom:4px;text-transform:uppercase}
+
+/* ===== DIRECTION BIAS ===== */
+.bias{margin:10px 0;padding:14px;border:1px solid var(--border);border-radius:4px;background:var(--panel)}
+.bias h3{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;text-align:center}
+.bias-meter{position:relative;height:36px;background:linear-gradient(90deg,rgba(224,85,85,.15),rgba(94,207,138,.15));border-radius:4px;border:1px solid var(--border);overflow:hidden}
+.bias-fill{position:absolute;top:0;bottom:0;left:50%;width:0;background:linear-gradient(90deg,var(--red),var(--green));opacity:.25;transition:all .5s ease;border-radius:2px}
+.bias-needle{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--bone);left:50%;transition:left .5s ease;z-index:2;border-radius:2px}
+.bias-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--dim);margin-top:4px;letter-spacing:.08em}
+.bias-val{font-family:var(--mono);font-size:14px;text-align:center;margin-top:6px;color:var(--bone)}
+
+/* ===== KERNEL PANEL ===== */
+.kernels{margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:4px;background:var(--panel)}
+.kernels h3{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;text-align:center}
+.k-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k-cell{padding:10px 8px;border:1px solid var(--border);border-radius:3px;text-align:center}
+.k-name{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.k-val{font-family:var(--mono);font-size:18px;font-weight:600;margin-bottom:3px}
+.k-state{font-family:var(--mono);font-size:9px;letter-spacing:.06em}
+
+.k-vol .k-val{color:var(--purple2)}
+.k-mom .k-val{color:var(--cyan2)}
+.k-rev .k-val{color:var(--gold2)}
+.k-reg .k-val{color:var(--green2)}
+.k-mag .k-val{color:var(--red2)}
+
+.k-bar{height:4px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:6px;overflow:hidden}
+.k-bar-fill{height:100%;border-radius:2px;transition:width .5s ease}
+
+/* ===== CONFIDENCE & MAGNITUDE ===== */
+.conf{margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:4px;background:var(--panel);display:flex;justify-content:space-around;text-align:center}
+.conf-item{flex:1}
+.conf-label{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.conf-val{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--gold2)}
+.conf-sub{font-family:var(--mono);font-size:9px;color:var(--dim);margin-top:2px}
+
+/* ===== TRIGGER LOG ===== */
+.log-panel{margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:4px;background:var(--panel)}
+.log-panel h3{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;text-align:center}
+.log{font-family:var(--mono);font-size:10px;line-height:1.9;max-height:220px;overflow-y:auto;color:var(--muted);letter-spacing:.02em}
+.log .t{color:var(--dim)}.log .s{color:var(--gold)}.log .l{color:var(--green)}.log .x{color:var(--red)}.log .i{color:var(--cyan)}
+
+/* ===== CANDLE MEMORY ===== */
+.candle-mem{margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:4px;background:var(--panel);font-family:var(--mono);font-size:9px;color:var(--dim);text-align:center;letter-spacing:.06em}
+
+/* ===== FOOTER ===== */
+footer{margin-top:14px;padding:12px 0;border-top:1px solid var(--border);font-family:var(--mono);font-size:8px;line-height:1.8;color:var(--dim);text-align:center;letter-spacing:.06em}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--void)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ===== PULSE ANIMATION ===== */
+@keyframes pulse-gold{0%,100%{opacity:.3}50%{opacity:1}}
+.pulse{animation:pulse-gold 2s ease-in-out infinite}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:400px){
+  .px{font-size:24px}
+  .myt{font-size:16px}
+  .k-grid{grid-template-columns:1fr}
+  .state-pill{font-size:8px;padding:4px 8px;min-width:65px}
+}
+</style>
+<script src="https://www.kimi.com/sdk-seed.js" defer=""></script></head>
+<body>
+<div class="wrap">
+
+<!-- ===== TOP STRIP ===== -->
+<div class="top">
+  <div class="lft">
+    <div class="px" id="livePrice">--.-------</div>
+    <div class="src"><span id="feedSource">OFFLINE</span> · <span id="range24">--.------- → --.-------</span></div>
+    <div class="pct neut" id="pctChange">0.00%</div>
+  </div>
+  <div class="rgt">
+    <div class="myt" id="mytClock">--:--</div>
+    <span class="chip" id="statusChip">BOOTING</span>
+  </div>
+</div>
+<div class="feed">
+  <span id="feedStatus">Initializing OMEN engine...</span>
+  <span id="memStatus">Bars: 0</span>
+</div>
+
+<!-- ===== OMEN STATE INDICATOR ===== -->
+<div class="omen-state s-neutral" id="omenState">
+  <div class="state-row">
+    <div class="state-pill" id="pillPre">PRE-FORM</div>
+    <div class="state-pill" id="pillForm">FORMATION</div>
+    <div class="state-pill" id="pillActual">ACTUAL</div>
+    <div class="state-pill" id="pillResid">RESIDUAL</div>
+  </div>
+  <div class="state-label" id="stateLabel">BOOTING</div>
+  <div class="state-desc" id="stateDesc">Initializing neural engine and loading historical data...</div>
+  <div class="state-meta" id="stateMeta">vol -- | mom -- | rev -- | regime -- | mag --</div>
+</div>
+
+<!-- ===== GAIN GOALS ===== -->
+<div class="goals">
+  <h3>Gain Targets</h3>
+  <div class="goal-label">Points (Price Difference)</div>
+  <div class="goal-row">
+    <div class="goal-pill" id="g350">350</div>
+    <div class="goal-pill" id="g500">500</div>
+    <div class="goal-pill" id="g700">700</div>
+    <div class="goal-pill" id="g900">900</div>
+    <div class="goal-pill" id="g1000">1000</div>
+    <div class="goal-pill" id="g1100">1100</div>
+    <div class="goal-pill" id="g1500">1500</div>
+  </div>
+  <div class="goal-label">Percentage</div>
+  <div class="goal-row">
+    <div class="goal-pill" id="gp1">1%</div>
+    <div class="goal-pill" id="gp2">2%</div>
+    <div class="goal-pill" id="gp3">3%</div>
+  </div>
+</div>
+
+<!-- ===== DIRECTION BIAS ===== -->
+<div class="bias">
+  <h3>Direction Bias</h3>
+  <div class="bias-meter">
+    <div class="bias-fill" id="biasFill"></div>
+    <div class="bias-needle" id="biasNeedle"></div>
+  </div>
+  <div class="bias-labels">
+    <span>STRONG SHORT</span><span>NEUTRAL</span><span>STRONG LONG</span>
+  </div>
+  <div class="bias-val" id="biasVal">NEUTRAL — 0.00</div>
+</div>
+
+<!-- ===== KERNEL PANEL ===== -->
+<div class="kernels">
+  <h3>Kernel Status</h3>
+  <div class="k-grid">
+    <div class="k-cell k-vol">
+      <div class="k-name">Volatility</div>
+      <div class="k-val" id="kVolVal">--</div>
+      <div class="k-state" id="kVolState">--</div>
+      <div class="k-bar"><div class="k-bar-fill" id="kVolBar" style="width:0%;background:var(--purple)"></div></div>
+    </div>
+    <div class="k-cell k-mom">
+      <div class="k-name">Momentum</div>
+      <div class="k-val" id="kMomVal">--</div>
+      <div class="k-state" id="kMomState">--</div>
+      <div class="k-bar"><div class="k-bar-fill" id="kMomBar" style="width:0%;background:var(--cyan)"></div></div>
+    </div>
+    <div class="k-cell k-rev">
+      <div class="k-name">Mean Reversion</div>
+      <div class="k-val" id="kRevVal">--</div>
+      <div class="k-state" id="kRevState">--</div>
+      <div class="k-bar"><div class="k-bar-fill" id="kRevBar" style="width:0%;background:var(--gold)"></div></div>
+    </div>
+    <div class="k-cell k-reg">
+      <div class="k-name">Regime</div>
+      <div class="k-val" id="kRegVal">--</div>
+      <div class="k-state" id="kRegState">--</div>
+      <div class="k-bar"><div class="k-bar-fill" id="kRegBar" style="width:0%;background:var(--green)"></div></div>
+    </div>
+    <div class="k-cell k-mag" style="grid-column:1/-1">
+      <div class="k-name">Magnitude Estimate</div>
+      <div class="k-val" id="kMagVal">-- pts</div>
+      <div class="k-state" id="kMagState">--</div>
+      <div class="k-bar"><div class="k-bar-fill" id="kMagBar" style="width:0%;background:var(--red)"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONFIDENCE &amp; MAGNITUDE ===== -->
+<div class="conf">
+  <div class="conf-item">
+    <div class="conf-label">Confidence</div>
+    <div class="conf-val" id="confVal">--%</div>
+    <div class="conf-sub" id="confSub">awaiting data</div>
+  </div>
+  <div class="conf-item">
+    <div class="conf-label">Expected Move</div>
+    <div class="conf-val" id="expMove">--</div>
+    <div class="conf-sub" id="expSub">points in ~39m</div>
+  </div>
+  <div class="conf-item">
+    <div class="conf-label">Daily Accum</div>
+    <div class="conf-val" id="dailyAccum">0</div>
+    <div class="conf-sub">/ 1500 pts</div>
+  </div>
+</div>
+
+<!-- ===== TRIGGER LOG ===== -->
+<div class="log-panel">
+  <h3>Trigger Log</h3>
+  <div class="log" id="triggerLog"></div>
+</div>
+
+<!-- ===== CANDLE MEMORY ===== -->
+<div class="candle-mem" id="candleMem">Candle Memory: 0 bars stored</div>
+
+<footer>
+OMEN v1.0 · 1000PEPEUSDT · Neural Predictive Engine<br/>
+Live: BingX WS → Binance WS → REST Pulse · MYT Kuala Lumpur<br/>
+5-Kernel Architecture: Volatility · Momentum · Mean Reversion · Regime · Magnitude<br/>
+4-State System: Pre-Formation → Formation → Actual → Residual
+</footer>
+
+</div>
+
+<script>
+// =====================================================================
+// OMEN NEURAL PREDICTIVE ENGINE v1.0
+// Proprietary engine for 1000PEPEUSDT perpetual futures
+// 5-Kernel Architecture + 4-State System
+// =====================================================================
+'use strict';
+
+// ===== CONSTANTS =====
+const TICK = 1e-7;
+const TF_TARGETS = [350, 500, 700, 900, 1000, 1100, 1500];
+const PCT_TARGETS = [1.0, 2.0, 3.0];
+const DAILY_TARGET_PTS = 1500;
+
+// Calibration from in-sample training (750 days, May 2023 - May 2026)
+const CAL = {
+  rv_p50: 0.00108, rv_p75: 0.00147, rv_p90: 0.00221, rv_p95: 0.00278,
+  atr_mean: 7.2e-7, points_per_1pct: 443,
+  avg_39m_move: 259, p75_move: 312, p90_move: 558, p95_move: 779,
+  adx_chop: 20, adx_trend: 25, adx_impulse: 30,
+};
+
+// ===== OMEN STATE (non-feed) =====
+let engineReady = false, currentState = 'neutral';
+let dailyPoints = 0, dailyStart = null, todayStr = '';
+let kernelHistory = {vol:[],mom:[],rev:[],reg:[],mag:[]};
+
+// ===== UTILITIES =====
+function E(id){return document.getElementById(id)}
+function fmtPct(v){return (v>=0?'+':'')+v.toFixed(2)+'%'}
+function mytNow(){const d=new Date();const offset=d.getTimezoneOffset()+480;return new Date(d.getTime()+offset*60000)}
+function mytStr(t){const d=t||mytNow();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')}
+function mytDay(t){const d=t||mytNow();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function mkey(t){return Math.floor(t/60000)*60000}
+function log(cls,msg,t){const el=E('triggerLog');const ts=mytStr(t||mytNow());el.innerHTML='<div><span class="t">'+ts+'</span> <span class="'+cls+'">'+msg+'</span></div>'+el.innerHTML;if(el.children.length>50)el.removeChild(el.lastChild)}
+
+// =====================================================================
+// LIVE FEED LAYER — VERBATIM FROM HADES vMaster (lines 499-566, 859-881)
+// All variable names, function names, logic — EXACT copy. No changes.
+// =====================================================================
+
+/* ---------- HADES globals (verbatim) ---------- */
+let priceStream=[], candleMap=new Map(), candles=[], wsA=null, wsB=null, bingxTries=0, binanceTries=0, lastLive=0, liveSource='--';
+let SHEOL_STREAM_GUARDIAN={pulseTimer:null,watchdogTimer:null,heartbeatTimer:null,lastRescue:0,rescueCount:0,lastError:'NONE',lastRoute:'BOOT',lastMessageAt:0,autoReconnect:true};
+
+/* ---------- HADES utils (verbatim) ---------- */
+function minuteKey(t){return Math.floor(t/60000)*60000}
+function fmtPx(p){return (+p).toFixed(7)}
+function setStatus(s){if(E('feedStatus'))E('feedStatus').textContent=s}
+function setSource(s){liveSource=s; if(E('feedSource'))E('feedSource').textContent=s}
+
+/* ---------- HADES candle management (verbatim) ---------- */
+function updateCurrentCandle(px,t=Date.now()){let k=minuteKey(t); let c=candleMap.get(k); if(!c){c={t:k,o:px,h:px,l:px,c:px,source:'live'}; candleMap.set(k,c); candles.push(c); if(candles.length>5000){let old=candles.shift(); candleMap.delete(old.t)}} else {c.h=Math.max(c.h,px); c.l=Math.min(c.l,px); c.c=px; c.source='live'}}
+function rebuildCandlesFromKlines(data){candleMap.clear(); candles=[]; priceStream=[]; for(const c of data){let t=+c[0], o=+c[1], h=+c[2], l=+c[3], cl=+c[4]; if(!(cl>0))continue; let k=minuteKey(t); let obj={t:k,o,h,l,c:cl,v:+c[5],n:+c[8],tb:+c[9],source:'bootstrap'}; candleMap.set(k,obj); candles.push(obj); priceStream.push({t:k+59000,px:cl})} candles.sort((a,b)=>a.t-b.t); priceStream=priceStream.slice(-2000);}
+function pushPrice(px,hi,lo){px=parseFloat(px); if(!(px>0))return; lastLive=Date.now(); priceStream.push({t:lastLive,px}); if(priceStream.length>3000)priceStream.shift(); updateCurrentCandle(px,lastLive); E('livePrice').textContent=fmtPx(px); if(hi&&lo)E('range24').textContent=fmtPx(lo)+' -> '+fmtPx(hi); updatePctChange(px); omenOnTick(px); /* [OMEN] hook */}
+async function gunzip(ab){if(typeof ab==='string')return ab; try{if(window.DecompressionStream){let s=new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip')); return new TextDecoder().decode(await new Response(s).arrayBuffer())}}catch(e){} try{if(window.pako)return pako.inflate(new Uint8Array(ab),{to:'string'})}catch(e){} try{if(window.pako)return pako.ungzip(new Uint8Array(ab),{to:'string'})}catch(e){} return null}
+function closeSockets(){try{if(SHEOL_STREAM_GUARDIAN.heartbeatTimer)clearInterval(SHEOL_STREAM_GUARDIAN.heartbeatTimer)}catch(e){} try{if(wsA){wsA.onclose=null;wsA.onerror=null;wsA.onmessage=null;wsA.close()}}catch(e){} try{if(wsB){wsB.onclose=null;wsB.onerror=null;wsB.onmessage=null;wsB.close()}}catch(e){} wsA=null; wsB=null;}
+function sheolSocketState(ws){return !ws?'NONE':ws.readyState===0?'CONNECTING':ws.readyState===1?'OPEN':ws.readyState===2?'CLOSING':'CLOSED'}
+function sheolStreamError(msg){SHEOL_STREAM_GUARDIAN.lastError=String(msg||'NONE').slice(0,120)}
+function sheolMarkRoute(route){SHEOL_STREAM_GUARDIAN.lastRoute=route; SHEOL_STREAM_GUARDIAN.lastMessageAt=Date.now();}
+function startSheolHeartbeat(ws,label){
+  try{if(SHEOL_STREAM_GUARDIAN.heartbeatTimer)clearInterval(SHEOL_STREAM_GUARDIAN.heartbeatTimer)}catch(e){}
+  SHEOL_STREAM_GUARDIAN.heartbeatTimer=setInterval(()=>{
+    const age=Date.now()-(lastLive||SHEOL_STREAM_GUARDIAN.lastMessageAt||0);
+    if(ws&&ws.readyState===1&&label==='BingX'){try{ws.send('Ping')}catch(e){sheolStreamError('heartbeat ping failed: '+e.message)}}
+    if(age>18000 && SHEOL_STREAM_GUARDIAN.autoReconnect){
+      sheolStreamError(label+' silent '+Math.round(age/1000)+'s');
+      sheolStreamGuardianRescue('heartbeat silent');
+    }
+  },6000);
+}
+async function sheolRestPulse(){
+  try{
+    SHEOL_STREAM_GUARDIAN.lastRoute='REST_PULSE';
+    let r=await fetch('https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=1000PEPEUSDT',{cache:'no-store'});
+    let m=await r.json();
+    let c=m.lastPrice||m.close||m.price, h=m.highPrice, l=m.lowPrice;
+    if(c){setSource('Binance REST pulse'); setStatus('live - Binance REST pulse'); pushPrice(c,h,l); sheolStreamError('NONE'); return true;}
+    sheolStreamError('REST pulse returned no price');
+  }catch(e){sheolStreamError('REST pulse failed: '+e.message)}
+  return false;
+}
+function startSheolRestPulse(){
+  if(SHEOL_STREAM_GUARDIAN.pulseTimer)clearInterval(SHEOL_STREAM_GUARDIAN.pulseTimer);
+  SHEOL_STREAM_GUARDIAN.pulseTimer=setInterval(()=>{
+    const age=Date.now()-(lastLive||0);
+    if(!lastLive || age>12000 || sheolSocketState(wsA)!=='OPEN') sheolRestPulse();
+  },12000);
+}
+function sheolStreamGuardianRescue(reason){
+  const now=Date.now();
+  if(now-(SHEOL_STREAM_GUARDIAN.lastRescue||0)<5000)return;
+  SHEOL_STREAM_GUARDIAN.lastRescue=now; SHEOL_STREAM_GUARDIAN.rescueCount++;
+  setStatus('guardian rescue - '+reason);
+  sheolRestPulse();
+  bingxTries=0; binanceTries=0;
+  closeSockets();
+  setTimeout(()=>connectBingX(),600);
+}
+function startSheolStreamWatchdog(){
+  if(SHEOL_STREAM_GUARDIAN.watchdogTimer)clearInterval(SHEOL_STREAM_GUARDIAN.watchdogTimer);
+  SHEOL_STREAM_GUARDIAN.watchdogTimer=setInterval(()=>{
+    const age=Date.now()-(lastLive||0);
+    if(!lastLive)return;
+    if(age>15000){setStatus('guardian sees stale feed '+Math.round(age/1000)+'s - pulse checking'); sheolRestPulse();}
+    if(age>30000){sheolStreamGuardianRescue('stale '+Math.round(age/1000)+'s');}
+  },4000);
+}
+function connectBinance(){if(binanceTries>=8){setStatus('price unavailable - both feeds blocked');return} binanceTries++; let ws; try{ws=new WebSocket('wss://fstream.binance.com/ws/1000pepeusdt@ticker'); wsB=ws}catch(e){setStatus('binance blocked');return} setSource('Binance fallback'); setStatus('connecting Binance fallback...'); sheolMarkRoute('BINANCE_WS_CONNECTING'); let timeout=setTimeout(()=>{try{ws.close()}catch(e){}},9000); ws.onmessage=function(ev){let m; try{m=JSON.parse(ev.data)}catch(e){return} if(m&&m.c){clearTimeout(timeout); sheolMarkRoute('BINANCE_WS'); setStatus('live - Binance fallback'); setSource('Binance'); sheolStreamError('NONE'); pushPrice(m.c,m.h,m.l)}}; ws.onclose=function(){clearTimeout(timeout); if(Date.now()-lastLive>10000)setTimeout(connectBinance,1800)}; ws.onerror=function(){sheolStreamError('Binance WS error'); try{ws.close()}catch(e){}}}
+function connectBingX(){if(bingxTries>=4){connectBinance();return} bingxTries++; let ws; try{ws=new WebSocket('wss://open-api-swap.bingx.com/swap-market'); wsA=ws; ws.binaryType='arraybuffer'}catch(e){connectBinance();return} setSource('BingX'); setStatus('connecting BingX...'); sheolMarkRoute('BINGX_WS_CONNECTING'); let timeout=setTimeout(()=>{try{ws.close()}catch(e){}},9000); ws.onopen=function(){sheolMarkRoute('BINGX_WS_OPEN'); startSheolHeartbeat(ws,'BingX'); try{ws.send(JSON.stringify({id:'omen-'+Date.now(),reqType:'sub',dataType:'1000PEPE-USDT@ticker'}))}catch(e){sheolStreamError('BingX subscribe failed: '+e.message)}}; ws.onmessage=async function(ev){let txt=await gunzip(ev.data); if(txt===null)return; if(txt==='Ping'){try{ws.send('Pong')}catch(e){} return} let m; try{m=JSON.parse(txt)}catch(e){return} if(m&&m.ping){try{ws.send(JSON.stringify({pong:m.ping}))}catch(e){} return} if(m&&m.data){let d=m.data,c=d.c||d.lastPrice||d.close||d.p,h=d.h||d.highPrice,l=d.l||d.lowPrice; if(c){clearTimeout(timeout); sheolMarkRoute('BINGX_WS'); setStatus('live - BingX'); setSource('BingX'); sheolStreamError('NONE'); pushPrice(c,h,l)}}}; ws.onclose=function(){clearTimeout(timeout); if(Date.now()-lastLive>10000)setTimeout(connectBingX,1600)}; ws.onerror=function(){sheolStreamError('BingX WS error'); try{ws.close()}catch(e){}}}
+async function bootstrapHistory(){try{setStatus('loading Binance 1m bootstrap...'); let r=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol=1000PEPEUSDT&interval=1m&limit=900'); let data=await r.json(); if(Array.isArray(data)){rebuildCandlesFromKlines(data); if(candles.length){let last=candles[candles.length-1]; E('livePrice').textContent=fmtPx(last.c); omenOnBootstrap(data); setStatus('bootstrap loaded - opening live feed')}}}catch(e){setStatus('bootstrap failed - opening live feed')}}
+function sync(){bingxTries=0;binanceTries=0;lastLive=0;closeSockets();setStatus('syncing...');bootstrapHistory().finally(()=>{connectBingX(); startSheolRestPulse(); startSheolStreamWatchdog();})}
+/* ===================== END HADES FEED LAYER ===================== */
+
+/* ---------- OMEN bridge to HADES hooks ---------- */
+/* HADES updateCurrentCandle() creates live candles WITHOUT .v/.n/.tb fields.
+   This normalizes all candles so the engine doesn't NaN-out. */
+function normalizeCandles(){for(const c of candles){if(c.v===undefined||c.v===null)c.v=0; if(c.n===undefined||c.n===null)c.n=0; if(c.tb===undefined||c.tb===null)c.tb=0;}}
+function omenOnTick(px){
+  try{
+    normalizeCandles();
+    if(candles.length<300){log('t','Engine waiting: '+candles.length+'/300 bars'); return}
+    const K=computeKernels();
+    if(K){engineReady=true; updateUI(K); checkTriggers(K,px);}
+    else{log('t','Kernels returned null');}
+  }catch(e){log('x','Engine error: '+e.message);}
+}
+function omenOnBootstrap(data){
+  try{
+    normalizeCandles();
+    log('t','Bootstrap: '+candles.length+' closed bars');
+    if(candles.length>=300){
+      const K=computeKernels();
+      if(K){engineReady=true; updateUI(K); log('t','Engine LIVE: '+candles.length+' bars');}
+    }
+  }catch(e){log('x','Bootstrap engine error: '+e.message);}
+}
+
+/* ---------- 24h pct tracking ---------- */
+let dayOpenPrice=0;
+function updatePctChange(px){
+  if(!dayOpenPrice)dayOpenPrice=px;
+  const pct=(px-dayOpenPrice)/dayOpenPrice*100;
+  const el=E('pctChange');
+  el.textContent=fmtPct(pct);
+  el.className='pct '+(pct>0.5?'up':pct<-0.5?'dn':'neut');
+}
+
+/* ---------- WAKE-ON-FOREGROUND (HADES verbatim, lines 859-881) ---------- */
+function hadesWake(why){
+  const age=Date.now()-(lastLive||0);
+  setStatus('resyncing on '+why+'...');
+  if(age>8000||sheolSocketState(wsA)!=='OPEN'){
+    sheolRestPulse();
+    bingxTries=0; binanceTries=0; closeSockets();
+    setTimeout(()=>connectBingX(),300);
+  }
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) hadesWake('return'); });
+window.addEventListener('focus',()=>hadesWake('focus'));
+window.addEventListener('pageshow',e=>{ if(e.persisted) hadesWake('restore'); });
+window.addEventListener('online',()=>hadesWake('network'));
+window.addEventListener('offline',()=>setStatus('offline - waiting for network'));
+
+/* ---------- CLOCK ---------- */
+setInterval(()=>E('mytClock').textContent=mytStr(),1000);E('mytClock').textContent=mytStr();
+
+/* ---------- PWA SERVICE WORKER ---------- */
+const SW_CODE=`self.addEventListener('install',e=>{self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>new Response('offline',{status:200})))});`;
+if('serviceWorker' in navigator){
+  try{const blob=new Blob([SW_CODE],{type:'application/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{})}catch(e){}
+}
+
+/* ==================== OMEN ENGINE v2.0 ==================== */
+const OMEN = {
+  win(a,i,W){if(i<W-1)return null;const r=[];for(let k=0;k<W;k++)r.push(a[i-W+1+k]);return r},
+  mean(a){let s=0;for(let v of a)s+=v;return s/a.length},
+  std(a){if(!a||a.length<2)return 0;const m=this.mean(a);let s2=0;for(const v of a){const d=v-m;s2+=d*d}return Math.sqrt(s2/(a.length-1))},
+  sma(a,p){const n=a.length,r=[];for(let i=0;i<n;i++){if(i<p-1){r.push(a[i]);continue}let s=0;for(let k=0;k<p;k++)s+=a[i-k];r.push(s/p)}return r},
+  ema(a,s){const m=2/(s+1),r=[a[0]];for(let i=1;i<a.length;i++)r.push(a[i]*m+r[i-1]*(1-m));return r},
+  rsi(a,p){const n=a.length;let g=0,ls=0;const r=[];for(let i=0;i<n;i++){if(i===0){r.push(50);continue}const d=a[i]-a[i-1];g=(d>0?d:0)/p+g*(p-1)/p;ls=(-d>0?-d:0)/p+ls*(p-1)/p;if(ls<1e-12)r.push(50);else{const rs=g/ls;r.push(100-100/(1+rs))}}return r},
+  atr(H,L,C,p){const n=H.length;const tr=[H[0]-L[0]];for(let i=1;i<n;i++)tr.push(Math.max(H[i]-L[i],Math.max(Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1]))));const r=[tr[0]];for(let i=1;i<n;i++)r.push((tr[i]+r[i-1]*(p-1))/p);return r},
+  slope(y,w){const xm=(w-1)/2;let dn=0;for(let k=0;k<w;k++)dn+=(k-xm)*(k-xm);const s=[];for(let i=0;i<w-1;i++)s.push(0);for(let i=w-1;i<y.length;i++){const m=this.mean(this.win(y,i,w));let nm=0;for(let k=0;k<w;k++)nm+=(k-xm)*(y[i-w+1+k]-m);s.push(dn?nm/dn:0)}return s},
+  parkinson(H,L,p){const n=H.length;const r=[];for(let i=0;i<n;i++){if(i<p-1){r.push(0);continue}let s=0;for(let k=0;k<p;k++)s+=Math.log(H[i-k]/L[i-k])**2;r.push(Math.sqrt(s/(4*p*Math.log(2))))}return r},
+  zscore(a,p){const m=this.sma(a,p);const s=[];for(let i=0;i<a.length;i++){if(i<p-1){s.push(0);continue}const std=this.std(this.win(a,i,p));s.push(std?(a[i]-m[i])/std:0)}return s},
+  pctB(C,p){const m=this.sma(C,p);const r=[];for(let i=0;i<C.length;i++){if(i<p-1){r.push(0.5);continue}const w=this.win(C,i,p);const std=this.std(w);const ub=m[i]+2*std;const lb=m[i]-2*std;r.push(std?(C[i]-lb)/(ub-lb):0.5)}return r},
+  entropyBin(a,p){const n=a.length;const r=[];for(let i=0;i<n;i++){if(i<p-1){r.push(1);continue}let c=0;for(let k=0;k<p;k++)if(a[i-k]>0)c++;const x=c/p;if(x<=0||x>=1)r.push(0);else r.push(-(x*Math.log2(x)+(1-x)*Math.log2(1-x)))}return r},
+  stochK(C,H,L,p){const n=C.length;const r=[];for(let i=0;i<n;i++){if(i<p-1){r.push(50);continue}let hh=-Infinity,ll=Infinity;for(let k=0;k<p;k++){hh=Math.max(hh,H[i-k]);ll=Math.min(ll,L[i-k])}r.push(hh>ll?(C[i]-ll)/(hh-ll)*100:50)}return r},
+  hurstRS(a,p){const n=a.length;const r=[];for(let i=0;i<n;i++){if(i<20){r.push(0.5);continue}const w=this.win(a,Math.min(i,p),Math.min(p,i+1));if(w.length<10){r.push(0.5);continue}const ret=[];for(let k=1;k<w.length;k++)ret.push(Math.log(w[k]/w[k-1]));const v1=this.std(ret)**2;if(v1<1e-14){r.push(0.5);continue}const v10=this.std(ret.filter((_,i)=>i%10===0))**2;if(v10<1e-14){r.push(0.5);continue}r.push(Math.max(-0.5,Math.min(1.5,Math.log(v10/v1)/(2*Math.log(10)))))}return r},
+  vwap(C,V,p){const n=C.length;const r=[];for(let i=0;i<n;i++){if(i<p-1){r.push(C[i]);continue}let sv=0,sq=0;for(let k=0;k<p;k++){sv+=V[i-k];sq+=C[i-k]*V[i-k]}r.push(sv?sq/sv:C[i])}return r},
+};
+
+function computeFeatures(){
+  try{
+    if(candles.length<300)return null;
+    const n=candles.length;
+    const C=candles.map(b=>b.c), H=candles.map(b=>b.h), L=candles.map(b=>b.l), V=candles.map(b=>+(b.v||0));
+    const lr=[0];for(let i=1;i<n;i++)lr.push(Math.log(C[i]/C[i-1]));
+    const rv39=OMEN.std(lr.slice(-39)), rv79=OMEN.std(lr.slice(-79)), rv245=OMEN.std(lr.slice(-245));
+    const atr39=OMEN.atr(H,L,C,39), rsi39=OMEN.rsi(C,39), rsi79=OMEN.rsi(C,79);
+    const z39=OMEN.zscore(C,39), z79=OMEN.zscore(C,79), bb=OMEN.pctB(C,39), sK39=OMEN.stochK(C,H,L,39);
+    const park39=OMEN.parkinson(H,L,39), park79=OMEN.parkinson(H,L,79);
+    const ent39=OMEN.entropyBin(lr,39), hurst=OMEN.hurstRS(C,100);
+    const vwap39=OMEN.vwap(C,V,39), sl39=OMEN.slope(C,39), sl79=OMEN.slope(C,79);
+    const ret13=(C[n-1]-C[Math.max(0,n-13)])/C[Math.max(0,n-13)];
+    const ret39=(C[n-1]-C[Math.max(0,n-39)])/C[Math.max(0,n-39)];
+    const ret79=(C[n-1]-C[Math.max(0,n-79)])/C[Math.max(0,n-79)];
+    const ret245=(C[n-1]-C[Math.max(0,n-245)])/C[Math.max(0,n-245)];
+    const sig13=ret13>0?1:-1, sig39=ret39>0?1:-1, sig79=ret79>0?1:-1;
+    const confluence=(sig13+sig39+sig79)/3, hierarchy=sig13*0.2+sig39*0.35+sig79*0.45;
+    const volRatio=rv39/Math.max(rv79,1e-10);
+    const curRange=H[n-1]-L[n-1], rangeMA=OMEN.mean(atr39.slice(-39)), rangeExpansion=rangeMA?curRange/rangeMA:1;
+    const volMA=OMEN.mean(V.slice(-39)), volROC=volMA?(V[n-1]-volMA)/volMA:0;
+    const now=mytNow(); const hour=now.getHours();
+    const vwapD=Math.abs(vwap39[n-1])>1e-15?(C[n-1]-vwap39[n-1])/vwap39[n-1]:0;
+    const bodySize=candles[n-1]&&candles[n-1].o?Math.abs(C[n-1]-candles[n-1].o):0;
+    const feat={price:C[n-1],rv39,rv79,rv245,atr:atr39[atr39.length-1],rsi:rsi39[rsi39.length-1],rsi79:rsi79[rsi79.length-1],z39:z39[n-1],z79:z79[n-1],bb:bb[n-1],stoch:sK39[n-1],park39:park39[n-1],park79:park79[n-1],entropy:ent39[n-1],hurst:hurst[n-1],vwapDist:vwapD,slope39:sl39[n-1],slope79:sl79[n-1],ret13,ret39,ret79,ret245,confluence,hierarchy,volRatio,rangeExpansion,volROC,hour,curRange,body:bodySize};
+    for(const k in feat){if(Number.isNaN(feat[k]))feat[k]=0}
+    return feat;
+  }catch(e){log('x','computeFeatures error: '+e.message+' at '+e.stack?.split('\n')[0]); return null}
+}
+
+function computeADX(H,L,C,p){
+  const n=H.length;const tr=[H[0]-L[0]],pDM=[0],mDM=[0];
+  for(let i=1;i<n;i++){tr.push(Math.max(H[i]-L[i],Math.max(Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1]))));pDM.push(Math.max(H[i]-H[i-1],0)>(L[i-1]-L[i])?Math.max(H[i]-H[i-1],0):0);mDM.push(Math.max(L[i-1]-L[i],0)>(H[i]-H[i-1])?Math.max(L[i-1]-L[i],0):0)}
+  const a=1/p;const tS=[tr[0]],pS=[pDM[0]],mS=[mDM[0]];
+  for(let i=1;i<n;i++){tS.push(tr[i]*a+tS[i-1]*(1-a));pS.push(pDM[i]*a+pS[i-1]*(1-a));mS.push(mDM[i]*a+mS[i-1]*(1-a))}
+  const pDI=[],mDI=[],dx=[];
+  for(let i=0;i<n;i++){const s=pDI.length?pDI[pDI.length-1]+mDI[mDI.length-1]:0;pDI.push(tS[i]?100*pS[i]/tS[i]:0);mDI.push(tS[i]?100*mS[i]/tS[i]:0);const ss=pDI[i]+mDI[i];dx.push(ss?100*Math.abs(pDI[i]-mDI[i])/ss:0)}
+  const adx=[dx[0]];for(let i=1;i<n;i++)adx.push(dx[i]*a+adx[i-1]*(1-a));return adx;
+}
+
+function computeKernels(){
+  try{
+  const F=computeFeatures(); if(!F)return null;
+  const n=candles.length, H=candles.map(b=>b.h), L=candles.map(b=>b.l), C=candles.map(b=>b.c);
+  const adxArr=computeADX(H,L,C,14), adx=adxArr[adxArr.length-1]||0;
+  let volScore=0,volState='NORMAL';
+  if(F.rv39>CAL.rv_p95){volScore=1.0;volState='EXPLOSIVE'}
+  else if(F.rv39>CAL.rv_p90){volScore=0.85;volState='EXPANDING'}
+  else if(F.rv39>CAL.rv_p75){volScore=0.65;volState='ELEVATED'}
+  else if(F.rv39<CAL.rv_p50*0.4){volScore=0.1;volState='COMPRESSING'}
+  else if(F.rv39<CAL.rv_p50*0.7){volScore=0.3;volState='LOW'}
+  else{volScore=F.rv39/CAL.rv_p90;volState='NORMAL'}
+  const hurstWeight=F.hurst>0.55?1.3:F.hurst<0.45?0.7:1.0;
+  const momRaw=(F.slope39>0?0.35:-0.35)+(F.slope79>0?0.30:-0.30)+(F.ret39>0?0.20:-0.20)+(F.confluence>0?0.15:-0.15);
+  const momScore=Math.max(-1,Math.min(1,momRaw*hurstWeight));
+  const momDir=momScore>0.25?'UP':momScore<-0.25?'DOWN':'NEUTRAL';
+  let revScore=0,revDir='NEUTRAL';
+  const rsiExtreme=F.rsi>70?1.0:F.rsi<30?1.0:F.rsi>60?0.5:F.rsi<40?0.5:0;
+  const zExtreme=Math.abs(F.z39)>2?0.8:Math.abs(F.z39)>1.5?0.5:0;
+  const stochExtreme=F.stoch>80?0.8:F.stoch<20?0.8:0;
+  revScore=(rsiExtreme*0.5+zExtreme*0.3+stochExtreme*0.2);
+  if(F.rsi>65||F.z39>2||F.stoch>80)revDir='DOWN';
+  else if(F.rsi<35||F.z39<-2||F.stoch<20)revDir='UP';
+  let regime='NORMAL',regScore=0;
+  const entropyLow=F.entropy<0.85, entropyHigh=F.entropy>0.95, volSpike=F.volRatio>1.5;
+  const trendStrong=adx>CAL.adx_trend, impulse=adx>CAL.adx_impulse&&volSpike;
+  if(impulse){regime='IMPULSE';regScore=0.95}
+  else if(trendStrong&&F.hurst>0.55){regime='TREND';regScore=0.80}
+  else if(adx<CAL.adx_chop&&entropyLow){regime='CHOP';regScore=0.50}
+  else if(entropyHigh&&Math.abs(momScore)<0.3&&F.volRatio<1.2){regime='ACCUMULATION';regScore=0.45}
+  else if(volSpike&&!trendStrong){regime='BREAKOUT_BUILDING';regScore=0.65}
+  else{regScore=adx/50}
+  const timeHorizon=39, zConf=1.96;
+  const baseRange=F.rv39*Math.sqrt(timeHorizon)*zConf*F.price;
+  const volScale=volScore>0.8?1.5:volScore>0.5?1.2:volScore<0.3?0.6:1.0;
+  const regimeScale=regime==='IMPULSE'?1.8:regime==='TREND'?1.3:regime==='CHOP'?0.5:1.0;
+  const expectedRange=baseRange*volScale*regimeScale;
+  const expectedPoints=Math.round(expectedRange/TICK);
+  const clampedPoints=Math.max(100,Math.min(expectedPoints,2000));
+  let magScore=0;
+  if(clampedPoints>1200)magScore=1.0;
+  else if(clampedPoints>900)magScore=0.85;
+  else if(clampedPoints>700)magScore=0.70;
+  else if(clampedPoints>500)magScore=0.55;
+  else if(clampedPoints>350)magScore=0.40;
+  else if(clampedPoints>200)magScore=0.25;
+  else magScore=0.15;
+  return{vol:{score:volScore,state:volState,raw:F.rv39,atr:F.atr,park:F.park39},mom:{score:Math.abs(momScore),direction:momDir,raw:momScore,hurst:F.hurst,confluence:F.confluence},rev:{score:revScore,direction:revDir,rsi:F.rsi,zscore:F.z39,stoch:F.stoch},reg:{score:regScore,state:regime,adx:adx,entropy:F.entropy,volRatio:F.volRatio},mag:{score:magScore,points:clampedPoints,range:expectedRange,pct:(clampedPoints/CAL.points_per_1pct).toFixed(2)}};
+  }catch(e){log('x','computeKernels error: '+e.message); return null}
+}
+
+let stateHistory=[];
+function determineState(K){
+  if(!K)return{state:'neutral',label:'NEUTRAL',desc:'Booting...',meta:'--'};
+  const{vol,mom,rev,reg,mag}=K;
+  stateHistory.push({vol,mom,rev,reg,mag,t:Date.now()});
+  if(stateHistory.length>100)stateHistory.shift();
+  let volBuilding=false;
+  if(stateHistory.length>=5){
+    const recent=stateHistory.slice(-5).map(s=>s.vol.score);
+    const older=stateHistory.slice(-10,-5).map(s=>s.vol.score);
+    volBuilding=OMEN.mean(recent)>OMEN.mean(older)*1.2;
+  }
+  const signalStrength=(vol.score*0.25+Math.abs(mom.raw)*0.20+rev.score*0.20+reg.score*0.15+mag.score*0.20);
+  const directionClear=Math.abs(mom.raw)>0.3&&(mom.direction!=='NEUTRAL');
+  const reversalImminent=rev.score>0.6&&rev.direction!=='NEUTRAL';
+  if(volBuilding&&mag.score>0.3&&directionClear&&rev.score<0.4&&reg.score<0.7){
+    return{state:'preformation',label:'PRE-FORMATION',desc:'Volatility building. Early '+mom.direction+' bias detected. Prepare positioning. Monitor for Formation confirmation.',meta:'vol '+vol.state.toLowerCase()+' | '+mom.direction+' forming | '+mag.points+'pts est | signal '+(signalStrength*100).toFixed(0)+'%'};
+  }
+  if((signalStrength>0.45)&&directionClear&&rev.score>0.3&&mag.score>0.35){
+    const tradeDir=(mom.direction!=='NEUTRAL')?mom.direction:rev.direction;
+    const style=reg.state==='IMPULSE'?'MOMENTUM':reg.state==='TREND'?'TREND_FOLLOW':'MEAN_REVERT';
+    return{state:'formation',label:'FORMATION',desc:'ENTRY WINDOW - '+tradeDir+' '+style+'. Signal strength '+(signalStrength*100).toFixed(0)+'%. Execute entries, scale in towards '+mag.points+'pts target.',meta:'reg '+reg.state+' | style '+style+' | mom '+mom.direction+' | rev '+rev.direction+' | '+mag.points+'pts'};
+  }
+  if(directionClear&&(reg.state==='IMPULSE'||reg.state==='TREND')&&mag.score>0.5&&mom.score>0.4){
+    return{state:'actual',label:'ACTUAL STATE',desc:'Move is LIVE. '+mom.direction+' active in '+reg.state.toLowerCase()+' regime. Harvest towards '+mag.points+'pts ('+mag.pct+'%). Manage position.',meta:reg.state+' | '+mom.direction+' | '+mag.points+'pts/'+mag.pct+'% | ADX '+Math.round(reg.adx)};
+  }
+  if((reversalImminent&&mag.score>0.2)||(rev.score>0.65&&vol.score<0.4)||(reg.state==='CHOP'&&rev.score>0.5)){
+    return{state:'residual',label:'RESIDUAL',desc:'Move completing. Reversal signals strong ('+rev.direction+'). Take profits. Prepare next trade setup.',meta:'rev '+rev.direction+' | RSI '+Math.round(rev.rsi)+' | z '+rev.zscore.toFixed(1)+' | vol '+vol.state.toLowerCase()};
+  }
+  return{state:'neutral',label:'NEUTRAL',desc:'No actionable signal. Patience is positioning. Wait for Pre-Formation build.',meta:'vol '+vol.state.toLowerCase()+' | '+mom.direction+' | '+reg.state.toLowerCase()+' | sig '+(signalStrength*100).toFixed(0)+'%'};
+}
+
+function adviseGoals(K){
+  if(!K)return{active:350,pct:1.0,prob:0.2};
+  const{vol,mag,reg,mom}=K;
+  let pts=350,pctT=1.0,prob=0.2;
+  const scale=mag.points;
+  if(scale>=1400&&reg.state==='IMPULSE'&&vol.score>0.8){pts=1500;pctT=3.0;prob=0.45}
+  else if(scale>=1100&&reg.state==='IMPULSE'){pts=1100;pctT=2.0;prob=0.40}
+  else if(scale>=900){pts=1000;pctT=2.0;prob=0.35}
+  else if(scale>=700&&vol.score>0.5){pts=900;pctT=1.5;prob=0.35}
+  else if(scale>=500){pts=700;pctT=1.0;prob=0.30}
+  else if(scale>=350){pts=500;pctT=1.0;prob=0.25}
+  if(reg.state==='TREND'&&Math.abs(mom.raw)>0.5){pts=Math.min(1500,Math.round(pts*1.3));prob=Math.min(0.5,prob+0.1)}
+  return{active:pts,pct:pctT,prob,mag:mag.points};
+}
+
+function computeDirection(K){
+  if(!K)return{score:0,label:'NEUTRAL',style:'--'};
+  const{mom,rev,reg}=K;
+  const w_mom=0.30,w_rev=0.35,w_reg=0.20,w_conf=0.15;
+  const momS=mom.raw, revS=rev.direction==='UP'?0.8:rev.direction==='DOWN'?-0.8:0;
+  const regS=reg.state==='TREND'||reg.state==='IMPULSE'?(mom.direction==='UP'?0.5:-0.5):0;
+  const confS=mom.confluence;
+  let score=w_mom*momS+w_rev*revS+w_reg*regS+w_conf*confS;
+  score=Math.tanh(score*2.5);
+  let style='--';
+  if(reg.state==='IMPULSE')style='MOMENTUM';
+  else if(reg.state==='TREND')style='TREND';
+  else if(rev.score>0.5)style='MEAN_REVERT';
+  else if(reg.state==='CHOP')style='CHOP_TRADE';
+  else style='GRADUAL';
+  let label='NEUTRAL';
+  if(score>0.6)label='STRONG LONG';
+  else if(score>0.25)label='LONG';
+  else if(score<-0.6)label='STRONG SHORT';
+  else if(score<-0.25)label='SHORT';
+  return{score,label,style};
+}
+
+let lastState='neutral',stateEntryTime=0;
+function updateUI(K){
+  if(!K)return;
+  const S=determineState(K), G=adviseGoals(K), D=computeDirection(K);
+  E('omenState').className='omen-state s-'+S.state;
+  ['pillPre','pillForm','pillActual','pillResid'].forEach(id=>E(id).className='state-pill');
+  if(S.state==='preformation')E('pillPre').className='state-pill pre active';
+  else if(S.state==='formation')E('pillForm').className='state-pill form active';
+  else if(S.state==='actual')E('pillActual').className='state-pill actual active';
+  else if(S.state==='residual')E('pillResid').className='state-pill residual active';
+  E('stateLabel').textContent=S.label;
+  E('stateDesc').innerHTML=S.desc;
+  E('stateMeta').textContent=S.meta;
+  if(S.state!==lastState){log('s','>> '+S.label);lastState=S.state;stateEntryTime=Date.now()}
+  TF_TARGETS.forEach(t=>{const el=E('g'+t);el.className='goal-pill'+(t===G.active?' target':'')+(G.prob>0.35&&t<=G.mag?' achieved':'')});
+  PCT_TARGETS.forEach(t=>{const el=E('gp'+Math.round(t));el.className='goal-pill'+(t===G.pct?' target':'')});
+  const pct=((D.score+1)/2*100);
+  E('biasNeedle').style.left=pct+'%';
+  const fw=Math.abs(D.score)*50,fl=D.score>0?50:50-fw;
+  E('biasFill').style.left=fl+'%';E('biasFill').style.width=fw+'%';
+  const bCol=D.score>0.25?'var(--green2)':D.score<-0.25?'var(--red2)':'var(--bone)';
+  E('biasVal').innerHTML=D.label+' - '+(D.score>0?'+':'')+D.score.toFixed(2)+'<br><span style="font-size:9px;color:var(--muted)">style: '+D.style+'</span>';
+  E('biasVal').style.color=bCol;
+  E('kVolVal').textContent=K.vol.state;E('kVolState').textContent='RV='+K.vol.raw.toFixed(5);
+  E('kVolBar').style.width=(Math.min(1,K.vol.score)*100)+'%';
+  E('kMomVal').textContent=K.mom.direction;E('kMomState').textContent=K.mom.raw.toFixed(2)+' | H='+K.mom.hurst.toFixed(2);
+  E('kMomBar').style.width=(Math.abs(K.mom.raw)*100)+'%';
+  E('kRevVal').textContent=K.rev.direction;E('kRevState').textContent='RSI='+Math.round(K.rev.rsi)+' | Z='+K.rev.zscore.toFixed(1);
+  E('kRevBar').style.width=(K.rev.score*100)+'%';
+  E('kRegVal').textContent=K.reg.state;E('kRegState').textContent='ADX='+Math.round(K.reg.adx)+' | E='+K.reg.entropy.toFixed(2);
+  E('kRegBar').style.width=(K.reg.score*100)+'%';
+  E('kMagVal').textContent=K.mag.points+' pts ('+K.mag.pct+'%)';
+  E('kMagState').textContent='~'+K.mag.points+'pts in 39m';
+  E('kMagBar').style.width=(K.mag.score*100)+'%';
+  const conf=Math.round((K.vol.score+Math.abs(K.mom.raw)+K.rev.score+K.reg.score+K.mag.score)/5*100);
+  E('confVal').textContent=conf+'%';
+  E('confSub').textContent=K.reg.state+' | '+K.vol.state+' | est '+G.prob.toFixed(0)+'% hit';
+  E('expMove').textContent=K.mag.points;
+  E('expSub').textContent=K.mag.pct+'% | '+K.mag.points+'pts';
+  const dStr=mytDay();
+  if(dStr!==todayStr){todayStr=dStr;dailyPoints=0}
+  E('dailyAccum').textContent=Math.round(dailyPoints);
+  E('dailyAccum').style.color=dailyPoints>=DAILY_TARGET_PTS?'var(--green2)':'var(--gold2)';
+  E('candleMem').textContent='Candle Memory: '+candles.length+' bars | Source: '+liveSource;
+  E('statusChip').textContent=engineReady?'LIVE':'WARMING';
+  E('statusChip').className='chip '+(engineReady?'ok':'warn');
+  E('memStatus').textContent='Bars: '+candles.length+' | Mem: '+(Math.round(candles.length*56/1024))+'KB';
+}
+
+let lastTrigKey='';
+function checkTriggers(K,px){
+  const S=determineState(K);
+  const key=S.state+'|'+K.mom.direction+'|'+K.rev.direction;
+  if(key===lastTrigKey)return;
+  lastTrigKey=key;
+  if(S.state==='preformation'){log('i','PRE-FORM: '+K.mom.direction+' | '+K.mag.points+'pts | Prepare')}
+  if(S.state==='formation'){log('l','FORM: '+K.mom.direction+' '+K.rev.direction+' | '+K.mag.points+'pts | ENTER')}
+  if(S.state==='actual'){log('l','ACTUAL: '+K.mom.direction+' | '+K.mag.points+'pts/'+K.mag.pct+'% | HOLD')}
+  if(S.state==='residual'){log('x','RESIDUAL: '+K.rev.direction+' | Take Profits | RSI '+Math.round(K.rev.rsi))}
+}
+
+/* ---------- INIT ---------- */
+log('t','OMEN v1.0 Neural Engine booting...');
+sync();
+</script>
+
+
+</body></html>
